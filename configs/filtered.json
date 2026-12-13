@@ -1,0 +1,6 @@
+{
+  "package": "A",
+  "repository": "../fixtures/diamond.json",
+  "test_mode": true,
+  "filter": "B"
+}

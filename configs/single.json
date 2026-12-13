@@ -1,0 +1,6 @@
+{
+  "package": "A",
+  "repository": "../fixtures/single.json",
+  "test_mode": true,
+  "filter": ""
+}

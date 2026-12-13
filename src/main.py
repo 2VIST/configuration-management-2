@@ -5,16 +5,14 @@ import sys
 from pathlib import Path
 
 from src.config import read_config
-from src.repository import fetch, normalize
+from src.graph import build
 
 
 def run(path):
-    """Показать прямые зависимости пакета."""
-    config = read_config(path)
-    name = normalize(config["package"])
-    if config["test_mode"]:
-        raise ValueError("На этапе 2 нужен URL")
-    print(", ".join(fetch(config["repository"], name)) or "Нет зависимостей")
+    """Вывести список смежности в порядке обхода."""
+    graph = build(read_config(path), path.parent)
+    for name, items in graph.items():
+        print(name, "->", ", ".join(items) or "∅")
 
 
 def main():
