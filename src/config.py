@@ -17,6 +17,11 @@ def check_source(source, test, folder):
         if not (folder / source).is_file():
             raise ValueError(f"repository: файл не найден — {source}")
         return
+    check_url(source)
+
+
+def check_url(source):
+    """Проверить структуру адреса репозитория."""
     url = urlsplit(source)
     if url.scheme not in ("https", "http") or not url.hostname:
         raise ValueError("repository: укажите HTTP(S) URL")

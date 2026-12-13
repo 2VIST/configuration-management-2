@@ -6,6 +6,15 @@
 
 ## Граф зависимостей пакетов Python
 
+Программа строит граф прямых и транзитивных зависимостей. Стрелка A → B
+означает, что пакету A необходим B. На заключительном этапе в стандартный
+поток вывода записывается только текст Graphviz DOT.
+
+**Быстрая проверка без интернета** — `python -m src.main configs/diamond.json`.
+В выводе должны быть четыре ребра A → B, A → C, B → D и C → D.
+
+## Запуск и проверка
+
 Python 3.10 или новее. Используется стандартная библиотека.
 Сборка не требуется. Все команды выполняются из корня проекта.
 
@@ -67,3 +76,70 @@ D → B → C → A, для filtered — D → C → A, для chain — D → C
 При цикле A → B → C → A строгого порядка нет. Программа сообщает путь цикла.
 
 Сравнение с pip приведено в [таблице результатов](comparison.md).
+
+## Этап 5. Визуализация
+
+Программа выводит DOT без установки Graphviz. Для преобразования в SVG
+нужна команда dot из [Graphviz](https://graphviz.org/download/).
+Пример из корня проекта в Windows PowerShell
+
+```powershell
+.\run.bat configs/diamond.json | dot -Tsvg -o diamond.svg
+.\run.bat configs/flask.json | dot -Tsvg -o flask.svg
+```
+
+В Linux и macOS
+
+```sh
+sh run.sh configs/diamond.json | dot -Tsvg -o diamond.svg
+sh run.sh configs/flask.json | dot -Tsvg -o flask.svg
+```
+
+### requests
+
+[Исходный DOT](diagrams/requests.dot) · [Конфигурация](configs/requests.json)
+
+![Четыре прямые зависимости requests](diagrams/requests.svg)
+
+### Jinja2
+
+[Исходный DOT](diagrams/jinja2.dot) · [Конфигурация](configs/jinja2.json)
+
+![Зависимость Jinja2 от MarkupSafe](diagrams/jinja2.svg)
+
+### Flask
+
+[Исходный DOT](diagrams/flask.dot) · [Конфигурация](configs/flask.json)
+
+![Общая зависимость MarkupSafe в графе Flask](diagrams/flask.svg)
+
+## Функции и ограничения
+
+- src/main.py — main принимает путь к JSON, run запускает анализ и выводит DOT.
+- src/config.py — read_config проверяет поля, check_source и check_url проверяют источник.
+- src/repository.py — fetch выполняет запрос, dependencies извлекает имена,
+  normalize заменяет группы точек, дефисов и подчёркиваний одним дефисом.
+- src/markers.py — active разбирает маркер, check обрабатывает and и or,
+  value и compare читают и сравнивают значения. Код из метаданных не выполняется.
+- src/graph.py — read_graph проверяет тестовый файл, build выбирает источник,
+  bfs и level обходят граф по уровням.
+- src/order.py — install_order и visit определяют порядок установки на этапе 4.
+- src/render.py — dot формирует описание графа с выделенным корнем.
+
+При сетевом запуске анализируется последний выпуск каждого пакета.
+Программа не решает конфликты версий и не устанавливает пакеты. Поддержаны
+обычные сравнения строк и числовых версий Python, in, not in, and и or.
+Полная грамматика PEP 508 и активация extras не реализованы. При неизвестном
+условии программа сообщает об ошибке. Глубина обхода ограничена рекурсией Python.
+
+## Воспроизведение этапов
+
+Теги stage1–stage5 соответствуют пяти этапам. Чтобы проверить, например,
+вывод порядка установки, можно открыть stage4 в отдельной рабочей папке.
+
+```sh
+git worktree add --detach ../pr2-order stage4
+cd ../pr2-order
+python -m src.main configs/diamond.json
+python -m src.main configs/cycle.json
+```

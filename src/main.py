@@ -6,13 +6,13 @@ from pathlib import Path
 
 from src.config import read_config
 from src.graph import build
-from src.order import install_order
+from src.render import dot
 
 
 def run(path):
-    """Показать порядок установки."""
+    """Вывести описание графа в формате DOT."""
     graph = build(read_config(path), path.parent)
-    print(" -> ".join(install_order(graph)) or "Пустой граф")
+    print(dot(graph))
 
 
 def main():

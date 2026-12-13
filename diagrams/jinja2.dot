@@ -1,0 +1,9 @@
+digraph dependencies {
+  graph [rankdir=LR, bgcolor="#ffffff", pad=0.25];
+  node [shape=box, style="rounded,filled", fontname="Arial",
+        color="#9abac9", fillcolor="#eef6fa", fontcolor="#153448"];
+  edge [color="#45778e", arrowsize=0.75];
+  "jinja2" [fillcolor="#135468", fontcolor="white"];
+  "markupsafe";
+  "jinja2" -> "markupsafe";
+}
