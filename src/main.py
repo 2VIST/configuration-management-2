@@ -5,12 +5,16 @@ import sys
 from pathlib import Path
 
 from src.config import read_config
+from src.repository import fetch, normalize
 
 
 def run(path):
-    """Показать значения полей конфигурации."""
-    for key, value in read_config(path).items():
-        print(f"{key} = {value}")
+    """Показать прямые зависимости пакета."""
+    config = read_config(path)
+    name = normalize(config["package"])
+    if config["test_mode"]:
+        raise ValueError("На этапе 2 нужен URL")
+    print(", ".join(fetch(config["repository"], name)) or "Нет зависимостей")
 
 
 def main():
