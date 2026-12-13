@@ -1,0 +1,6 @@
+{
+  "package": "flask",
+  "repository": "https://pypi.org/pypi",
+  "test_mode": false,
+  "filter": ""
+}
