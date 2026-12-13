@@ -6,13 +6,13 @@ from pathlib import Path
 
 from src.config import read_config
 from src.graph import build
+from src.order import install_order
 
 
 def run(path):
-    """Вывести список смежности в порядке обхода."""
+    """Показать порядок установки."""
     graph = build(read_config(path), path.parent)
-    for name, items in graph.items():
-        print(name, "->", ", ".join(items) or "∅")
+    print(" -> ".join(install_order(graph)) or "Пустой граф")
 
 
 def main():
